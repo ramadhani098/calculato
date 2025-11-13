@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hiragana Quiz Challenge - Tampilan Rapi</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Palet Warna Bersih */
+            --primary-color: #0077b6; /* Biru Laut (Profesional) */
+            --secondary-color: #f77f00; /* Oranye Terang */
+            --background-color: #f8f9fa; /* Latar Belakang Sangat Terang */
+            --card-color: #ffffff;
+            --text-color: #212529;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --border-radius: 12px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-color);
+            padding: 45px; /* Padding lebih besar untuk whitespace */
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 450px; /* Lebar sedikit dikurangi agar lebih fokus */
+            text-align: center;
+            border: 1px solid #e9ecef; /* Garis tipis halus */
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 35px;
+            font-weight: 700;
+            font-size: 1.6em;
+            border-bottom: 2px solid #e9ecef; /* Garis bawah elegan */
+            padding-bottom: 10px;
+        }
+
+        /* --- Area Indikator Pertanyaan --- */
+        p:first-child {
+            color: #6c757d;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        /* --- Area Karakter Hiragana --- */
+        .character-area {
+            background-color: #e9f5ff; /* Biru sangat muda */
+            border: 2px solid var(--primary-color);
+            border-radius: var(--border-radius);
+            padding: 30px 0;
+            margin-bottom: 35px;
+            box-shadow: 0 2px 8px rgba(0, 119, 182, 0.2); /* Shadow biru halus */
+        }
+
+        #hiraganaCharacter {
+            font-family: 'Noto Sans JP', serif;
+            font-size: 6.5em; /* Ukuran disesuaikan */
+            font-weight: 700;
+            color: var(--primary-color);
+            line-height: 1.1;
+            display: block;
+        }
+
+        /* --- Opsi Jawaban --- */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px; /* Jarak antar tombol dikurangi */
+            margin-bottom: 20px;
+        }
+
+        .option {
+            padding: 14px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            font-size: 0.95em;
+            background-color: #ffffff;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .option:hover {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Gaya feedback */
+        .option.correct {
+            background-color: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+        }
+        .option.incorrect {
+            background-color: var(--error-color);
+            color: white;
+            border-color: var(--error-color);
+        }
+
+        /* --- Tombol Navigasi --- */
+        #nextButton {
+            padding: 12px 25px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1em;
+            transition: background-color 0.2s;
+            display: block;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        #nextButton:hover:not(:disabled) {
+            background-color: #d16700;
+        }
+        
+        #nextButton:disabled {
+            background-color: #adb5bd;
+            cursor: not-allowed;
+        }
+
+        /* --- Area Hasil --- */
+        #resultArea {
+            padding: 35px;
+            border-radius: var(--border-radius);
+            background-color: #f1f3f5;
+            margin-top: 20px;
+            border: 1px solid #dee2e6;
+        }
+        #scoreText {
+            font-size: 1em;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+        #finalScore {
+            font-size: 3.5em;
+            font-weight: 700;
+            margin: 15px 0;
+        }
+        #restartButton {
+            background-color: var(--primary-color);
+            color: white;
+            margin-top: 25px;
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🇯🇵 Hiragana Challenge</h1>
+
+        <div id="quizArea">
+            <p>Pertanyaan <span id="questionCounter"></span></p>
+            
+            <div class="character-area">
+                <span id="hiraganaCharacter">あ</span>
+            </div>
+
+            <div id="optionsContainer" class="options-grid">
+                </div>
+
+            <button id="nextButton" disabled>Lanjut ke Soal Berikutnya</button>
+        </div>
+
+        <div id="resultArea" style="display: none;">
+            <h2>🎉 Hasil Tes Anda</h2>
+            <p id="scoreText"></p>
+            <p id="finalScore" style="color: var(--primary-color);">Nilai: 0 / 100</p>
+            <p id="feedbackText"></p>
+            <button id="restartButton">Mulai Tantangan Baru</button>
+        </div>
+    </div>
+
+    <script>
+        // Data Hiragana dan Romaji (Total 25 soal berbeda)
+        const hiraganaData = [
+            { char: "あ", romaji: "a" }, { char: "い", romaji: "i" }, { char: "う", romaji: "u" }, { char: "え", romaji: "e" }, { char: "お", romaji: "o" },
+            { char: "か", romaji: "ka" }, { char: "き", romaji: "ki" }, { char: "く", romaji: "ku" }, { char: "け", romaji: "ke" }, { char: "こ", romaji: "ko" },
+            { char: "さ", romaji: "sa" }, { char: "し", romaji: "shi" }, { char: "す", romaji: "su" }, { char: "せ", romaji: "se" }, { char: "そ", romaji: "so" },
+            { char: "た", romaji: "ta" }, { char: "ち", romaji: "chi" }, { char: "つ", romaji: "tsu" }, { char: "て", romaji: "te" }, { char: "と", romaji: "to" },
+            { char: "な", romaji: "na" }, { char: "に", romaji: "ni" }, { char: "ぬ", romaji: "nu" }, { char: "ね", romaji: "ne" }, { char: "の", romaji: "no" }
+        ];
+
+        const MAX_QUESTIONS = 15;
+        const MAX_SCORE = 100;
+        const SCORE_PER_QUESTION = MAX_SCORE / MAX_QUESTIONS;
+
+        let currentQuestionIndex = 0;
+        let scoreCount = 0;
+        let quizQuestions = [];
+        let isAnswered = false;
+
+        // --- Elemen DOM ---
+        const quizArea = document.getElementById('quizArea');
+        const resultArea = document.getElementById('resultArea');
+        const hiraganaCharacter = document.getElementById('hiraganaCharacter');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const nextButton = document.getElementById('nextButton');
+        const questionCounter = document.getElementById('questionCounter');
+        const scoreText = document.getElementById('scoreText');
+        const finalScoreDisplay = document.getElementById('finalScore');
+        const feedbackText = document.getElementById('feedbackText');
+        const restartButton = document.getElementById('restartButton');
+
+        // --- FUNGSI LOGIKA ---
+
+        /**
+         * Mengacak dan memilih 15 pertanyaan unik.
+         */
+        function selectRandomQuestions() {
+            const shuffled = [...hiraganaData].sort(() => 0.5 - Math.random());
+            quizQuestions = shuffled.slice(0, MAX_QUESTIONS);
+        }
+
+        /**
+         * Mendapatkan 3 opsi Romaji acak (yang salah) yang berbeda dari jawaban benar.
+         */
+        function getIncorrectOptions(correctAnswer) {
+            const allRomaji = hiraganaData.map(item => item.romaji);
+            const incorrectOptions = allRomaji.filter(romaji => romaji !== correctAnswer);
+            return incorrectOptions.sort(() => 0.5 - Math.random()).slice(0, 3);
+        }
+
+        /**
+         * Memuat dan menampilkan pertanyaan saat ini.
+         */
+        function loadQuestion() {
+            if (currentQuestionIndex >= quizQuestions.length) {
+                calculateFinalScore();
+                return;
+            }
+
+            isAnswered = false;
+            nextButton.disabled = true;
+            optionsContainer.innerHTML = ''; 
+            
+            const q = quizQuestions[currentQuestionIndex];
+            hiraganaCharacter.textContent = q.char;
+            questionCounter.textContent = `${currentQuestionIndex + 1} / ${quizQuestions.length}`;
+
+            const incorrectOptions = getIncorrectOptions(q.romaji);
+            const allOptions = [q.romaji, ...incorrectOptions].sort(() => 0.5 - Math.random());
+
+            // Tampilkan opsi
+            allOptions.forEach(option => {
+                const optionDiv = document.createElement('div');
+                optionDiv.classList.add('option');
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => checkAnswer(option, q.romaji, optionDiv);
+                optionsContainer.appendChild(optionDiv);
+            });
+        }
+
+        /**
+         * Memeriksa jawaban pengguna dan memberikan feedback visual.
+         */
+        function checkAnswer(selectedAnswer, correctAnswer, selectedElement) {
+            if (isAnswered) return;
+
+            isAnswered = true;
+            nextButton.disabled = false;
+
+            // Nonaktifkan klik dan beri feedback visual
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.onclick = null;
+                if (opt.textContent === correctAnswer) {
+                    opt.classList.add('correct');
+                }
+            });
+
+            // Periksa jawaban dan tambahkan skor
+            if (selectedAnswer === correctAnswer) {
+                scoreCount++;
+                selectedElement.classList.add('correct');
+            } else {
+                selectedElement.classList.add('incorrect');
+            }
+        }
+
+        /**
+         * Menghitung nilai akhir (0-100) dan menampilkan hasil.
+         */
+        function calculateFinalScore() {
+            let finalNumericalScore;
+            
+            if (scoreCount === MAX_QUESTIONS) {
+                finalNumericalScore = 100;
+                finalScoreDisplay.style.color = 'var(--success-color)';
+            } else {
+                finalNumericalScore = Math.round(scoreCount * SCORE_PER_QUESTION);
+                finalScoreDisplay.style.color = 'var(--error-color)';
+            }
+
+            // Tampilkan Area Hasil
+            quizArea.style.display = 'none';
+            resultArea.style.display = 'block';
+
+            // Tampilkan Skor
+            scoreText.textContent = `Jawaban Benar: ${scoreCount} dari ${quizQuestions.length}`;
+            finalScoreDisplay.textContent = `${finalNumericalScore} / 100`;
+            
+            // Berikan Feedback
+            if (finalNumericalScore === 100) {
+                feedbackText.textContent = "完璧です (Kampakidesu)! Anda mendapatkan skor sempurna 100/100!";
+            } else if (finalNumericalScore >= 80) {
+                feedbackText.textContent = "素晴らしい (Subarashii)! Anda sangat menguasai Hiragana. Terus pertahankan!";
+            } else if (finalNumericalScore >= 50) {
+                feedbackText.textContent = "良い (Yoi). Hasil yang bagus! Latihan sedikit lagi untuk skor yang lebih tinggi.";
+            } else {
+                feedbackText.textContent = "頑張って (Ganbatte)! Ulangi tes ini untuk menguatkan ingatan Anda.";
+            }
+        }
+
+        /**
+         * Mengatur ulang dan memulai tes baru.
+         */
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            scoreCount = 0;
+            selectRandomQuestions();
+            
+            quizArea.style.display = 'block';
+            resultArea.style.display = 'none';
+            
+            loadQuestion();
+        }
+
+        // --- EVENT LISTENERS TOMBOL ---
+
+        nextButton.addEventListener('click', () => {
+            if (isAnswered) {
+                currentQuestionIndex++;
+                loadQuestion();
+            }
+        });
+
+        restartButton.addEventListener('click', restartQuiz);
+
+        // --- INISIALISASI ---
+        restartQuiz();
+    </script>
+</body>
+</html>
